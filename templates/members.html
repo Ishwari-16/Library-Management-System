@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Members</title>
+</head>
+<body>
+
+<h2>Members</h2>
+
+<form method="POST">
+<input name="name" placeholder="Name">
+<input name="email" placeholder="Email">
+<button>Add Member</button>
+</form>
+
+<hr>
+
+{% for member in members %}
+<p>
+{{member[1]}} -
+{{member[2]}}
+</p>
+{% endfor %}
+
+</body>
+</html>

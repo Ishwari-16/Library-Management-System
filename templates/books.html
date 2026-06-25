@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Books</title>
+</head>
+<body>
+
+<h2>Books</h2>
+
+<form method="POST">
+<input name="title" placeholder="Book Title">
+<input name="author" placeholder="Author">
+<button>Add</button>
+</form>
+
+<br>
+
+<form method="GET">
+<input name="search" placeholder="Search Book">
+<button>Search</button>
+</form>
+
+<hr>
+
+{% for book in books %}
+
+<p>
+{{book[0]}} -
+{{book[1]}}
+({{book[2]}})
+
+{% if book[3]==0 %}
+Issued
+<a href="/return/{{book[0]}}">
+Return
+</a>
+{% else %}
+Available
+{% endif %}
+</p>
+
+{% endfor %}
+
+</body>
+</html>
