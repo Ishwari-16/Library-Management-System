@@ -1,45 +1,236 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>Books</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-<h2>Books</h2>
+{% block title %}Books - Library Management System{% endblock %}
 
-<form method="POST">
-<input name="title" placeholder="Book Title">
-<input name="author" placeholder="Author">
-<button>Add</button>
-</form>
+{% block content %}
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="bi bi-book-half"></i> Smart Library</h4>
+            <button class="btn btn-sm btn-outline-light d-md-none" id="sidebarToggle">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="/dashboard">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="/books">
+                    <i class="bi bi-book"></i> Books
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/members">
+                    <i class="bi bi-people"></i> Members
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/issue">
+                    <i class="bi bi-bookmark-plus"></i> Issue Book
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/dashboard">
+                    <i class="bi bi-graph-up"></i> Statistics
+                </a>
+            </li>
+            <li class="nav-item mt-3">
+                <a class="nav-link text-danger" href="/logout">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </li>
+        </ul>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navbar -->
+        <nav class="top-navbar">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center">
+                    <button class="btn btn-outline-light d-md-none" id="mobileSidebarToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    
+                    <h5 class="mb-0">
+                        <i class="bi bi-book"></i> Books Collection
+                    </h5>
+                    
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="user-info">
+                            <i class="bi bi-person-circle"></i> {{ session.get('username', 'User') }}
+                        </span>
+                        
+                        <button class="btn btn-sm btn-outline-light" id="darkModeToggle">
+                            <i class="bi bi-moon"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Dashboard Content -->
+        <div class="content-wrapper">
+            <div class="container-fluid py-4">
+                <!-- Add Book Form -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="glass-card p-4">
+                            <h5 class="mb-3"><i class="bi bi-plus-circle"></i> Add New Book</h5>
+                            <form method="POST" enctype="multipart/form-data" class="row g-3">
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control" name="title" placeholder="Book Title" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control" name="author" placeholder="Author" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="file" class="form-control" name="cover" accept="image/*">
+                                </div>
+                                <div class="col-md-3">
+                                    <button type="submit" class="btn btn-gradient w-100">
+                                        <i class="bi bi-plus-lg"></i> Add Book
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Search Bar -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="glass-card p-3">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control" id="searchInput" placeholder="Search books by title or author...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Books Grid -->
+                <div class="row g-4" id="booksGrid">
+                    {% for book in books %}
+                    <div class="col-xl-3 col-lg-4 col-md-6 book-item" data-title="{{ book[1] }}" data-author="{{ book[2] }}">
+                        <div class="book-card glass-card">
+                            <div class="book-cover">
+                                {% if book[4] %}
+                                <img src="{{ url_for('static', filename=book[4]) }}" alt="{{ book[1] }}">
+                                {% else %}
+                                <div class="default-cover">
+                                    <svg viewBox="0 0 100 140">
+                                        <rect x="10" y="10" width="80" height="120" rx="5" fill="#4e54c8"/>
+                                        <rect x="15" y="15" width="70" height="110" rx="3" fill="#8f94fb"/>
+                                        <line x1="20" y1="30" x2="80" y2="30" stroke="white" stroke-width="2"/>
+                                        <line x1="20" y1="45" x2="70" y2="45" stroke="white" stroke-width="2"/>
+                                        <line x1="20" y1="60" x2="75" y2="60" stroke="white" stroke-width="2"/>
+                                        <line x1="20" y1="75" x2="65" y2="75" stroke="white" stroke-width="2"/>
+                                    </svg>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="book-info">
+                                <h6 class="book-title">{{ book[1] }}</h6>
+                                <p class="book-author">{{ book[2] }}</p>
+                                <div class="book-status">
+                                    {% if book[3] == 1 %}
+                                    <span class="badge bg-success">Available</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Issued</span>
+                                    <a href="/return/{{ book[0] }}" class="btn btn-sm btn-warning ms-2">
+                                        <i class="bi bi-arrow-counterclockwise"></i> Return
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p>&copy; 2026 Smart Library Management System</p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <a href="#" class="btn btn-sm btn-outline-light me-2">
+                            <i class="bi bi-github"></i> GitHub
+                        </a>
+                        <a href="#" class="btn btn-sm btn-outline-light">
+                            <i class="bi bi-linkedin"></i> LinkedIn
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+</div>
 
-<br>
+<script>
+// AJAX Live Search
+const searchInput = document.getElementById('searchInput');
+const booksGrid = document.getElementById('booksGrid');
 
-<form method="GET">
-<input name="search" placeholder="Search Book">
-<button>Search</button>
-</form>
-
-<hr>
-
-{% for book in books %}
-
-<p>
-{{book[0]}} -
-{{book[1]}}
-({{book[2]}})
-
-{% if book[3]==0 %}
-Issued
-<a href="/return/{{book[0]}}">
-Return
-</a>
-{% else %}
-Available
-{% endif %}
-</p>
-
-{% endfor %}
-
-</body>
-</html>
+searchInput.addEventListener('input', function() {
+    const query = this.value.toLowerCase();
+    
+    fetch(`/api/search?q=${encodeURIComponent(query)}`)
+        .then(response => response.json())
+        .then(data => {
+            booksGrid.innerHTML = '';
+            
+            if (data.books.length === 0) {
+                booksGrid.innerHTML = '<div class="col-12"><p class="text-center text-muted">No books found</p></div>';
+                return;
+            }
+            
+            data.books.forEach(book => {
+                const bookHtml = `
+                    <div class="col-xl-3 col-lg-4 col-md-6 book-item">
+                        <div class="book-card glass-card">
+                            <div class="book-cover">
+                                ${book.cover_image 
+                                    ? `<img src="/static/${book.cover_image}" alt="${book.title}">`
+                                    : `<div class="default-cover">
+                                        <svg viewBox="0 0 100 140">
+                                            <rect x="10" y="10" width="80" height="120" rx="5" fill="#4e54c8"/>
+                                            <rect x="15" y="15" width="70" height="110" rx="3" fill="#8f94fb"/>
+                                            <line x1="20" y1="30" x2="80" y2="30" stroke="white" stroke-width="2"/>
+                                            <line x1="20" y1="45" x2="70" y2="45" stroke="white" stroke-width="2"/>
+                                            <line x1="20" y1="60" x2="75" y2="60" stroke="white" stroke-width="2"/>
+                                            <line x1="20" y1="75" x2="65" y2="75" stroke="white" stroke-width="2"/>
+                                        </svg>
+                                    </div>`
+                                }
+                            </div>
+                            <div class="book-info">
+                                <h6 class="book-title">${book.title}</h6>
+                                <p class="book-author">${book.author}</p>
+                                <div class="book-status">
+                                    ${book.available 
+                                        ? '<span class="badge bg-success">Available</span>'
+                                        : '<span class="badge bg-danger">Issued</span><a href="/return/' + book.id + '" class="btn btn-sm btn-warning ms-2"><i class="bi bi-arrow-counterclockwise"></i> Return</a>'
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                booksGrid.innerHTML += bookHtml;
+            });
+        })
+        .catch(error => console.error('Error:', error));
+});
+</script>
+{% endblock %}

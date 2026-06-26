@@ -1,26 +1,155 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>Members</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-<h2>Members</h2>
+{% block title %}Members - Library Management System{% endblock %}
 
-<form method="POST">
-<input name="name" placeholder="Name">
-<input name="email" placeholder="Email">
-<button>Add Member</button>
-</form>
-
-<hr>
-
-{% for member in members %}
-<p>
-{{member[1]}} -
-{{member[2]}}
-</p>
-{% endfor %}
-
-</body>
-</html>
+{% block content %}
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="bi bi-book-half"></i> Smart Library</h4>
+            <button class="btn btn-sm btn-outline-light d-md-none" id="sidebarToggle">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="/dashboard">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/books">
+                    <i class="bi bi-book"></i> Books
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="/members">
+                    <i class="bi bi-people"></i> Members
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/issue">
+                    <i class="bi bi-bookmark-plus"></i> Issue Book
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/dashboard">
+                    <i class="bi bi-graph-up"></i> Statistics
+                </a>
+            </li>
+            <li class="nav-item mt-3">
+                <a class="nav-link text-danger" href="/logout">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </li>
+        </ul>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navbar -->
+        <nav class="top-navbar">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center">
+                    <button class="btn btn-outline-light d-md-none" id="mobileSidebarToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    
+                    <h5 class="mb-0">
+                        <i class="bi bi-people"></i> Members
+                    </h5>
+                    
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="user-info">
+                            <i class="bi bi-person-circle"></i> {{ session.get('username', 'User') }}
+                        </span>
+                        
+                        <button class="btn btn-sm btn-outline-light" id="darkModeToggle">
+                            <i class="bi bi-moon"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Dashboard Content -->
+        <div class="content-wrapper">
+            <div class="container-fluid py-4">
+                <!-- Add Member Form -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="glass-card p-4">
+                            <h5 class="mb-3"><i class="bi bi-person-plus"></i> Add New Member</h5>
+                            <form method="POST" class="row g-3">
+                                <div class="col-md-5">
+                                    <input type="text" class="form-control" name="name" placeholder="Member Name" required>
+                                </div>
+                                <div class="col-md-5">
+                                    <input type="email" class="form-control" name="email" placeholder="Email Address" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="submit" class="btn btn-gradient w-100">
+                                        <i class="bi bi-plus-lg"></i> Add
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Members List -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="glass-card p-4">
+                            <h5 class="mb-4"><i class="bi bi-list-ul"></i> All Members</h5>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Joined Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for member in members %}
+                                        <tr>
+                                            <td>{{ member[0] }}</td>
+                                            <td>{{ member[1] }}</td>
+                                            <td>{{ member[2] }}</td>
+                                            <td>{{ member[3] if member|length > 3 else 'N/A' }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p>&copy; 2026 Smart Library Management System</p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <a href="#" class="btn btn-sm btn-outline-light me-2">
+                            <i class="bi bi-github"></i> GitHub
+                        </a>
+                        <a href="#" class="btn btn-sm btn-outline-light">
+                            <i class="bi bi-linkedin"></i> LinkedIn
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+</div>
+{% endblock %}

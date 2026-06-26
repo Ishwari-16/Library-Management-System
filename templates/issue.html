@@ -1,37 +1,173 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>Issue Book</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-<h2>Issue Book</h2>
+{% block title %}Issue Book - Library Management System{% endblock %}
 
-<form method="POST">
-
-<select name="book_id">
-{% for book in books %}
-<option value="{{book[0]}}">
-{{book[1]}}
-</option>
-{% endfor %}
-</select>
-
-<br><br>
-
-<select name="member_id">
-{% for member in members %}
-<option value="{{member[0]}}">
-{{member[1]}}
-</option>
-{% endfor %}
-</select>
-
-<br><br>
-
-<button>Issue Book</button>
-
-</form>
-
-</body>
-</html>
+{% block content %}
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="bi bi-book-half"></i> Smart Library</h4>
+            <button class="btn btn-sm btn-outline-light d-md-none" id="sidebarToggle">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="/dashboard">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/books">
+                    <i class="bi bi-book"></i> Books
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/members">
+                    <i class="bi bi-people"></i> Members
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="/issue">
+                    <i class="bi bi-bookmark-plus"></i> Issue Book
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/dashboard">
+                    <i class="bi bi-graph-up"></i> Statistics
+                </a>
+            </li>
+            <li class="nav-item mt-3">
+                <a class="nav-link text-danger" href="/logout">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </li>
+        </ul>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navbar -->
+        <nav class="top-navbar">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center">
+                    <button class="btn btn-outline-light d-md-none" id="mobileSidebarToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    
+                    <h5 class="mb-0">
+                        <i class="bi bi-bookmark-plus"></i> Issue Book
+                    </h5>
+                    
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="user-info">
+                            <i class="bi bi-person-circle"></i> {{ session.get('username', 'User') }}
+                        </span>
+                        
+                        <button class="btn btn-sm btn-outline-light" id="darkModeToggle">
+                            <i class="bi bi-moon"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Dashboard Content -->
+        <div class="content-wrapper">
+            <div class="container-fluid py-4">
+                <!-- Issue Book Form -->
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="glass-card p-4">
+                            <h5 class="mb-4"><i class="bi bi-bookmark-plus"></i> Issue a Book</h5>
+                            <form method="POST" class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="book_id" class="form-label">
+                                        <i class="bi bi-book"></i> Select Book
+                                    </label>
+                                    <select class="form-select" id="book_id" name="book_id" required>
+                                        <option value="">Choose a book...</option>
+                                        {% for book in books %}
+                                        <option value="{{ book[0] }}">{{ book[1] }} by {{ book[2] }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="member_id" class="form-label">
+                                        <i class="bi bi-person"></i> Select Member
+                                    </label>
+                                    <select class="form-select" id="member_id" name="member_id" required>
+                                        <option value="">Choose a member...</option>
+                                        {% for member in members %}
+                                        <option value="{{ member[0] }}">{{ member[1] }} ({{ member[2] }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-gradient w-100">
+                                        <i class="bi bi-check-circle"></i> Issue Book
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Available Books Info -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="glass-card p-4">
+                            <h5 class="mb-3"><i class="bi bi-info-circle"></i> Available Books</h5>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Title</th>
+                                            <th>Author</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for book in books %}
+                                        <tr>
+                                            <td>{{ book[1] }}</td>
+                                            <td>{{ book[2] }}</td>
+                                            <td>
+                                                <span class="badge bg-success">Available</span>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p>&copy; 2026 Smart Library Management System</p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <a href="#" class="btn btn-sm btn-outline-light me-2">
+                            <i class="bi bi-github"></i> GitHub
+                        </a>
+                        <a href="#" class="btn btn-sm btn-outline-light">
+                            <i class="bi bi-linkedin"></i> LinkedIn
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+</div>
+{% endblock %}
